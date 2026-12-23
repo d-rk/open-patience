@@ -68,6 +68,15 @@ class CourtSvgTest(unittest.TestCase):
             face = re.search(r"cardFace = Color\(0xFF([0-9A-F]{6})\)", f.read())
         self.assertEqual(cards.CREAM, "#" + face.group(1))
 
+    def test_committed_drawings_match_the_script(self):
+        # Catches a forgotten re-run: the script writes SVG and WebP together.
+        for name in cards.outputs():
+            path = os.path.join(cards.HERE, f"{name}.svg")
+            with open(path, encoding="utf-8") as f:
+                self.assertEqual(
+                    f.read(), cards.court_svg(*name.split("_")),
+                    f"{name}.svg is stale: re-run tools/cards/build_cards.py")
+
 
 if __name__ == "__main__":
     unittest.main()
