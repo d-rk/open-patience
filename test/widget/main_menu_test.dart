@@ -5,6 +5,7 @@ import 'package:open_patience/core/game_state.dart';
 import 'package:open_patience/persistence/records_repository.dart';
 import 'package:open_patience/persistence/shared_prefs_records_repository.dart';
 import 'package:open_patience/presentation/board.dart';
+import 'package:open_patience/presentation/court_art.dart';
 import 'package:open_patience/ui/main_menu_screen.dart';
 import 'package:open_patience/ui/widgets/menu_banner.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -21,6 +22,33 @@ Widget _host(Widget child) => MediaQuery(
 );
 
 void main() {
+  testWidgets('the menu preloads every court picture', (
+    WidgetTester tester,
+  ) async {
+    imageCache.clear();
+    imageCache.clearLiveImages();
+    final RecordsRepository repo = await _repo();
+
+    final List<AssetBundleImageKey> keys = <AssetBundleImageKey>[
+      for (final String asset in CourtArt.allAssets)
+        await AssetImage(asset).obtainKey(ImageConfiguration.empty),
+    ];
+    bool isCached(AssetBundleImageKey key) =>
+        imageCache.statusForKey(key).keepAlive;
+
+    await tester.runAsync(() async {
+      await tester.pumpWidget(_host(MainMenuScreen(repository: repo)));
+      // Decoding is real async work: wait for it, but never forever.
+      for (int i = 0; i < 100 && !keys.every(isCached); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+
+    for (final AssetBundleImageKey key in keys) {
+      expect(isCached(key), isTrue, reason: key.name);
+    }
+  });
+
   testWidgets('lists the games and opens a game\'s options', (
     WidgetTester tester,
   ) async {
