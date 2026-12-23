@@ -20,6 +20,7 @@ tools/
   cdp.py   shared Chrome DevTools Protocol client (used by fdroid/ + video/)
   art/     Blender-rendered splash + menu banner art
   logo/    app icon + launcher/web/F-Droid icons (pure-SVG → PNG)
+  cards/   jack/queen/king pictures (pure-SVG → WebP)
   fdroid/  F-Droid release plumbing + store screenshots
   sfx/     card sound effects (Kenney CC0 pack → assets/sounds/)
   video/   gameplay video for the README (demo save + screencast)
@@ -86,6 +87,26 @@ dart run flutter_launcher_icons        # then rebuild platform launcher icons
 ```
 
 Edit the palette or the `CARDS` layout in `build_logo.py` — never an icon PNG.
+
+## cards/ — picture cards
+
+- `build_cards.py` — the single source of truth for the jack, queen and king
+  pictures. Draws the Art Deco figures as SVG purely in code, then rasterises
+  them via **Inkscape** and **cwebp** (both needed on PATH).
+- `{jack,queen,king}_{black,red}.svg` — inspectable SVGs the script writes next
+  to itself.
+
+Outputs: `assets/images/cards/{jack,queen,king}_{black,red}.webp` (480×672,
+transparent). The app paints the corner rank and suit itself, so clubs and
+spades share the `black` picture, hearts and diamonds the `red` one.
+
+`CREAM` in the script must match `GamePalette.cardFace`: the thin gaps between
+the shapes are drawn in it. `tools/test/cards_test.py` checks that, and that
+both halves of every figure mirror; it runs in CI.
+
+```bash
+python3 tools/cards/build_cards.py
+```
 
 ## fdroid/ — release plumbing & screenshots
 
