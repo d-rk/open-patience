@@ -7,6 +7,7 @@ import '../ui/theme/game_fonts.dart';
 import '../ui/theme/game_motion.dart';
 import '../ui/theme/game_palette.dart';
 import 'card_back_pattern.dart';
+import 'court_art.dart';
 import 'drag_scope.dart';
 
 /// The payload a dragged card carries: enough for a drop target to describe the
@@ -252,8 +253,9 @@ class _CardFlipState extends State<CardFlip>
 }
 
 /// The static visual of a card — a rounded rectangle with a rank and suit for a
-/// face-up card, or a patterned back for a face-down one. `const`-friendly and
-/// wrapped in [Semantics] so screen readers (and widget tests) can find it.
+/// face-up card (plus a picture for jack, queen and king, see [CourtArt]), or a
+/// patterned back for a face-down one. `const`-friendly and wrapped in
+/// [Semantics] so screen readers (and widget tests) can find it.
 class CardFace extends StatelessWidget {
   const CardFace({required this.card, required this.size, super.key});
 
@@ -381,6 +383,7 @@ class CardFace extends StatelessWidget {
     final Color color = card.isRed ? GamePalette.cardRed : GamePalette.cardInk;
     final String label = _rankLabels[card.rank];
     final String glyph = _suitGlyphs[card.suit]!;
+    final String? courtAsset = CourtArt.assetFor(card);
 
     final Widget index = Column(
       mainAxisSize: MainAxisSize.min,
@@ -425,16 +428,29 @@ class CardFace extends StatelessWidget {
         ),
         child: Stack(
           children: <Widget>[
-            // Faint center pip.
-            Center(
-              child: Text(
-                glyph,
-                style: TextStyle(
-                  color: color.withValues(alpha: 0.14),
-                  fontSize: size.width * 0.7,
+            if (courtAsset != null)
+              // Painted beneath the corner indices, which keep the card
+              // readable should the picture ever fail to load.
+              Positioned.fill(
+                child: Image.asset(
+                  courtAsset,
+                  fit: BoxFit.fill,
+                  filterQuality: FilterQuality.medium,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                ),
+              )
+            else
+              // Faint center pip.
+              Center(
+                child: Text(
+                  glyph,
+                  style: TextStyle(
+                    color: color.withValues(alpha: 0.14),
+                    fontSize: size.width * 0.7,
+                  ),
                 ),
               ),
-            ),
             Positioned(
               top: size.width * 0.08,
               left: size.width * 0.1,
