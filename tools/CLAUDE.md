@@ -61,6 +61,14 @@ blender --background --python tools/art/build_art.py
 ```
 
 The .blend files are the source of truth — edit them in Blender, then re-run.
+The exception is the jack, queen and king pictures: the script lays the app's own
+`assets/images/cards/*.webp` onto those cards at render time, so re-run it after
+`tools/cards/build_cards.py` changes them. It reads each card's rank and suit from
+the scene's `T<n>_r` / `T<n>_s` text objects. `tools/test/art_test.py` covers the
+picture lookup and runs in CI.
+
+`menu_banner.png` also feeds `fdroid/build_feature_graphic.py`, and the splash
+images feed `dart run flutter_native_splash:create` — re-run both afterwards.
 
 ## logo/ — app icon & icon set
 
