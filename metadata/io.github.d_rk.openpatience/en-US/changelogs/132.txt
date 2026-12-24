@@ -1,0 +1,1 @@
+New artwork: jacks, queens and kings now have their own Art Deco pictures, on the cards as well as in the main menu and on the splash screen.
