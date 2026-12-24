@@ -20,6 +20,7 @@ tools/
   cdp.py   shared Chrome DevTools Protocol client (used by fdroid/ + video/)
   art/     Blender-rendered splash + menu banner art
   logo/    app icon + launcher/web/F-Droid icons (pure-SVG → PNG)
+  cards/   jack/queen/king pictures (pure-SVG → WebP)
   fdroid/  F-Droid release plumbing + store screenshots
   sfx/     card sound effects (Kenney CC0 pack → assets/sounds/)
   video/   gameplay video for the README (demo save + screencast)
@@ -60,6 +61,14 @@ blender --background --python tools/art/build_art.py
 ```
 
 The .blend files are the source of truth — edit them in Blender, then re-run.
+The exception is the jack, queen and king pictures: the script lays the app's own
+`assets/images/cards/*.webp` onto those cards at render time, so re-run it after
+`tools/cards/build_cards.py` changes them. It reads each card's rank and suit from
+the scene's `T<n>_r` / `T<n>_s` text objects. `tools/test/art_test.py` covers the
+picture lookup and runs in CI.
+
+`menu_banner.png` also feeds `fdroid/build_feature_graphic.py`, and the splash
+images feed `dart run flutter_native_splash:create` — re-run both afterwards.
 
 ## logo/ — app icon & icon set
 
@@ -86,6 +95,26 @@ dart run flutter_launcher_icons        # then rebuild platform launcher icons
 ```
 
 Edit the palette or the `CARDS` layout in `build_logo.py` — never an icon PNG.
+
+## cards/ — picture cards
+
+- `build_cards.py` — the single source of truth for the jack, queen and king
+  pictures. Draws the Art Deco figures as SVG purely in code, then rasterises
+  them via **Inkscape** and **cwebp** (both needed on PATH).
+- `{jack,queen,king}_{black,red}.svg` — inspectable SVGs the script writes next
+  to itself.
+
+Outputs: `assets/images/cards/{jack,queen,king}_{black,red}.webp` (480×672,
+transparent). The app paints the corner rank and suit itself, so clubs and
+spades share the `black` picture, hearts and diamonds the `red` one.
+
+`CREAM` in the script must match `GamePalette.cardFace`: the thin gaps between
+the shapes are drawn in it. `tools/test/cards_test.py` checks that, and that
+both halves of every figure mirror; it runs in CI.
+
+```bash
+python3 tools/cards/build_cards.py
+```
 
 ## fdroid/ — release plumbing & screenshots
 

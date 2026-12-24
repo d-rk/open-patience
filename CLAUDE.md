@@ -236,7 +236,7 @@ integration_test/
   golden_path_test.dart
 tools/             # developer scripts (regenerate committed assets, F-Droid
                    # plumbing) — see tools/CLAUDE.md
-  art/  logo/  fdroid/  sfx/  video/
+  art/  logo/  cards/  fdroid/  sfx/  video/
 media/             # generated README gameplay video (see tools/video/) —
                    # gitignored except the committed gameplay_thumbnail.png
 .github/workflows/ci.yml

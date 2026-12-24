@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show appFlavor;
@@ -7,6 +9,7 @@ import '../core/game_catalog.dart';
 import '../persistence/records_repository.dart';
 import '../persistence/settings_repository.dart';
 import '../presentation/bloc/game_bloc.dart';
+import '../presentation/court_art.dart';
 import '../presentation/sound/sound_effects.dart';
 import 'debug_deals.dart';
 import 'game_options_screen.dart';
@@ -64,6 +67,13 @@ class _MainMenuScreenState extends State<MainMenuScreen> {
   void initState() {
     super.initState();
     _reload();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // In the background — the menu never waits for it.
+    unawaited(CourtArt.precacheAll(context));
   }
 
   Future<void> _reload() async {
